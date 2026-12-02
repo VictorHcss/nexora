@@ -14,6 +14,7 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["ENVIRONMENT"] = "test"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256-signing"
 os.environ["LOG_LEVEL"] = "WARNING"
+os.environ["ENCRYPTION_KEY"] = "q2sN8m2c6V0Bq9h0p8rW3m5sQx1yZk4tLb7dEa9cF0g="
 
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -50,6 +51,10 @@ def _migrated_database() -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_tables() -> Iterator[None]:
+    from app.modules.webchat import service as webchat
+
+    webchat.session_limiter_ip.reset()
+    webchat.session_limiter_widget.reset()
     yield
     from app.core.session import engine
     from app.models import Base

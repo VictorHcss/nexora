@@ -21,10 +21,24 @@ class Permission(StrEnum):
     DEPARTMENTS_READ = "departments:read"
     DEPARTMENTS_MANAGE = "departments:manage"
     AUDIT_READ = "audit:read"
+    CHANNELS_MANAGE = "channels:manage"
+    MESSAGES_READ = "messages:read"
+    MESSAGES_SEND = "messages:send"
 
 
-_AGENT = {Permission.TENANT_READ, Permission.USERS_READ, Permission.DEPARTMENTS_READ}
-_ADMIN = _AGENT | {Permission.USERS_MANAGE, Permission.DEPARTMENTS_MANAGE, Permission.AUDIT_READ}
+_AGENT = {
+    Permission.TENANT_READ,
+    Permission.USERS_READ,
+    Permission.DEPARTMENTS_READ,
+    Permission.MESSAGES_READ,
+    Permission.MESSAGES_SEND,
+}
+_ADMIN = _AGENT | {
+    Permission.USERS_MANAGE,
+    Permission.DEPARTMENTS_MANAGE,
+    Permission.AUDIT_READ,
+    Permission.CHANNELS_MANAGE,
+}
 _OWNER = _ADMIN | {Permission.TENANT_MANAGE}
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {

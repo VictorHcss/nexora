@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { Badge, Card } from "@/components/ui";
 import { requireMe } from "@/lib/server";
 import { SESSION_COOKIE, backendUrl } from "@/lib/session";
-import type { Department, Member } from "@/lib/types";
+import type { Conversation, Department, Member } from "@/lib/types";
 
 async function load<T>(path: string): Promise<T> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -17,17 +17,18 @@ async function load<T>(path: string): Promise<T> {
 
 const ROADMAP = [
   { phase: "Fase 1", title: "Fundação: empresas, usuários, departamentos", done: true },
-  { phase: "Fase 2", title: "Integração WhatsApp Cloud API", done: false },
-  { phase: "Fase 3", title: "Central de conversas", done: false },
+  { phase: "Fase 2", title: "Integração WhatsApp (API oficial)", done: true },
+  { phase: "Fase 3", title: "Central de conversas multicanal + WebChat", done: true },
   { phase: "Fase 4", title: "Interpretação com Google Gemini", done: false },
   { phase: "Fase 5", title: "Tickets e encaminhamento", done: false },
 ];
 
 export default async function DashboardHome() {
   const me = await requireMe();
-  const [departments, members] = await Promise.all([
+  const [departments, members, openConversations] = await Promise.all([
     load<Department[]>("departments"),
     load<Member[]>("users"),
+    load<Conversation[]>("conversations?status=open&limit=200"),
   ]);
   const activeDepartments = departments.filter((d) => d.is_active).length;
   const activeMembers = members.filter((m) => m.is_active).length;
@@ -44,7 +45,10 @@ export default async function DashboardHome() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Departamentos ativos" value={activeDepartments} />
         <Stat label="Usuários ativos" value={activeMembers} />
-        <Stat label="Conversas" value="—" hint="Disponível na Fase 3" />
+        <Stat
+          label="Conversas abertas"
+          value={openConversations.length >= 200 ? "200+" : openConversations.length}
+        />
         <Stat label="Tickets pendentes" value="—" hint="Disponível na Fase 5" />
       </div>
 

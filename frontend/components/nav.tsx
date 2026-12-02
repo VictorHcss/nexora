@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/dashboard", label: "Visão geral" },
+  { href: "/dashboard/conversations", label: "Conversas" },
+  { href: "/dashboard/channels", label: "Canais" },
   { href: "/dashboard/departments", label: "Departamentos" },
   { href: "/dashboard/users", label: "Usuários" },
 ];
@@ -14,7 +16,7 @@ export function Nav() {
   return (
     <nav className="flex gap-1">
       {LINKS.map((link) => {
-        const active = pathname === link.href;
+        const active = link.href === "/dashboard" ? pathname === link.href : pathname.startsWith(link.href);
         return (
           <Link
             key={link.href}

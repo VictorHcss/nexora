@@ -34,6 +34,18 @@ class Forbidden(DomainError):
     code = "forbidden"
 
 
+class TooManyRequests(DomainError):
+    status_code = 429
+    code = "rate_limited"
+
+
+class BadGateway(DomainError):
+    """An upstream provider (e.g. WhatsApp) failed or rejected the request."""
+
+    status_code = 502
+    code = "provider_error"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def _domain_error(_: Request, exc: DomainError) -> JSONResponse:

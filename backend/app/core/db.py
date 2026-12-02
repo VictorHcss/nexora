@@ -2,8 +2,9 @@
 
 import uuid
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, MetaData, func
+from sqlalchemy import DateTime, Enum, ForeignKey, MetaData, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, declared_attr, mapped_column
 
 # Deterministic constraint names keep Alembic migrations stable and readable.
@@ -46,3 +47,13 @@ class TenantScoped:
         return mapped_column(
             ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True
         )
+
+
+def str_enum(enum_cls: type[StrEnum], length: int = 20) -> Enum:
+    """Stores a StrEnum by value in a VARCHAR (no native PG enum: simpler migrations)."""
+    return Enum(
+        enum_cls,
+        native_enum=False,
+        length=length,
+        values_callable=lambda members: [m.value for m in members],
+    )

@@ -10,9 +10,13 @@ from app.core.logging import RequestLogMiddleware, configure_logging
 from app.core.session import engine
 from app.modules.audit.router import router as audit_router
 from app.modules.auth.router import router as auth_router
+from app.modules.conversations.router import router as conversations_router
 from app.modules.departments.router import router as departments_router
 from app.modules.tenants.router import router as tenant_router
 from app.modules.users.router import router as users_router
+from app.modules.webchat.router import router as webchat_router
+from app.modules.whatsapp.router import router as whatsapp_router
+from app.modules.whatsapp.router import webhook_router
 
 
 def create_app() -> FastAPI:
@@ -34,7 +38,17 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
 
-    for router in (auth_router, tenant_router, users_router, departments_router, audit_router):
+    for router in (
+        auth_router,
+        tenant_router,
+        users_router,
+        departments_router,
+        audit_router,
+        conversations_router,
+        whatsapp_router,
+        webchat_router,
+        webhook_router,
+    ):
         app.include_router(router, prefix="/api/v1")
 
     @app.get("/health", tags=["health"])

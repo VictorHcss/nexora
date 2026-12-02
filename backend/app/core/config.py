@@ -22,6 +22,20 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:3000"]
 
+    # Fernet key used to encrypt provider credentials at rest (see app/core/crypto.py).
+    encryption_key: str = Field(min_length=44)
+
+    meta_graph_base_url: str = "https://graph.facebook.com"
+    meta_graph_version: str = "v23.0"
+    datafy_base_url: str = "https://cloud.datafyapi.com.br"
+    whatsapp_http_timeout_seconds: float = 10.0
+    webhook_max_age_seconds: int = 300
+
+    # WebChat abuse limits
+    webchat_messages_per_minute: int = 10
+    webchat_sessions_per_hour_per_ip: int = 20
+    webchat_sessions_per_hour_per_widget: int = 500
+
 
 @lru_cache
 def get_settings() -> Settings:
